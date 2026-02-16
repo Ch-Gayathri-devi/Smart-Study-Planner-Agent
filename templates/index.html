@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Study Planner Agentic AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="header">
+    <h1>📚 Smart Study Planner Agent</h1>
+    <p class="tagline">
+        Simple Agentic AI with Python — Perceive → Decide → Act
+    </p>
+</div>
+
+<form method="POST">
+    <label>Number of Study Days:</label>
+    <input type="number" name="days" placeholder="Enter number" required>
+    &nbsp;  
+    <label>Hours Available Per Day:</label>
+    <input type="number" name="max_hours" placeholder="Enter Number" required>
+
+    <h3>Subjects</h3>
+
+    <div id="subjects">
+        <div class="row">
+            <input name="name" placeholder="Subject Name" required>
+            <input name="chapters" type="number" placeholder="Chapters" required>
+            <input name="difficulty" type="number" min="1" max="5" placeholder="Difficulty (1-5)" required>
+        </div>
+    </div>
+
+    <button type="button" onclick="addRow()">➕ Add Subject</button>
+    <button type="submit">👉Generate Plan</button>
+
+</form>
+
+{% if schedule %}
+<h2>📅 Study Schedule</h2>
+
+{% for day, info in schedule.items() %}
+<h3>{{ day }} ({{ info.used_hours }} hrs)</h3>
+<ul>
+    {% set counts = {} %}
+    {% for t in info.tasks %}
+        {% set name = t.split(' (')[0] %}
+        {% set _ = counts.update({name: counts.get(name, 0) + 1}) %}
+    {% endfor %}
+    {% for subject, hrs in counts.items() %}
+    <li>🕒 {{ subject }} ({{ hrs }} hr)</li>
+    {% endfor %}
+</ul>
+{% endfor %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
